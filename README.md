@@ -55,7 +55,7 @@ Installation
 
 Clone the repository
 
-bashgit clone https://github.com/your-username/wanderlust.git
+bashgit clone https://github.com/Shriyam2k3/wanderlust.git
 cd wanderlust
 
 Install dependencies

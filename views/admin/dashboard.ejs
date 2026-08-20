@@ -1,0 +1,214 @@
+<% layout("/layouts/boilerplate") %>
+
+<div class="container mt-4 mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-3">
+        <div>
+            <h2 class="fw-bold m-0"><i class="fa-solid fa-shield-halved text-danger me-2"></i>Admin Control Panel</h2>
+            <p class="text-muted m-0">Platform overview and management dashboard</p>
+        </div>
+        <span class="badge bg-danger px-3 py-2 fs-6 rounded-pill">Admin Privileges</span>
+    </div>
+
+    <!-- Overview Metrics Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm p-3 rounded-4 bg-white border-start border-4 border-primary">
+                <small class="text-muted text-uppercase fw-bold">Total Users</small>
+                <h2 class="fw-bold m-0 mt-1"><%= stats.totalUsers %></h2>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm p-3 rounded-4 bg-white border-start border-4 border-warning">
+                <small class="text-muted text-uppercase fw-bold">Total Listings</small>
+                <h2 class="fw-bold m-0 mt-1"><%= stats.totalListings %></h2>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm p-3 rounded-4 bg-white border-start border-4 border-info">
+                <small class="text-muted text-uppercase fw-bold">Total Bookings</small>
+                <h2 class="fw-bold m-0 mt-1"><%= stats.totalBookings %></h2>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm p-3 rounded-4 bg-white border-start border-4 border-success">
+                <small class="text-muted text-uppercase fw-bold">Platform Revenue</small>
+                <h2 class="fw-bold m-0 mt-1 text-success">&#8377;<%= stats.totalRevenue.toLocaleString('en-IN') %></h2>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <ul class="nav nav-pills mb-4 border-bottom pb-2" id="adminTabs" role="tablist">
+        <li class="nav-item">
+            <button class="nav-link <%= activeTab === 'overview' ? 'active bg-danger' : 'text-dark' %> fw-semibold rounded-pill px-4 me-2" 
+                    id="users-tab" data-bs-toggle="tab" data-bs-target="#admin-users" type="button">
+                <i class="fa-solid fa-users me-2"></i>Users (<%= users.length %>)
+            </button>
+        </li>
+        <li class="nav-item">
+            <button class="nav-link <%= activeTab === 'listings' ? 'active bg-danger' : 'text-dark' %> fw-semibold rounded-pill px-4 me-2" 
+                    id="listings-tab" data-bs-toggle="tab" data-bs-target="#admin-listings" type="button">
+                <i class="fa-solid fa-building me-2"></i>Listings (<%= listings.length %>)
+            </button>
+        </li>
+        <li class="nav-item">
+            <button class="nav-link <%= activeTab === 'bookings' ? 'active bg-danger' : 'text-dark' %> fw-semibold rounded-pill px-4 me-2" 
+                    id="bookings-tab" data-bs-toggle="tab" data-bs-target="#admin-bookings" type="button">
+                <i class="fa-solid fa-receipt me-2"></i>Bookings (<%= bookings.length %>)
+            </button>
+        </li>
+        <li class="nav-item">
+            <button class="nav-link <%= activeTab === 'reviews' ? 'active bg-danger' : 'text-dark' %> fw-semibold rounded-pill px-4" 
+                    id="reviews-tab" data-bs-toggle="tab" data-bs-target="#admin-reviews" type="button">
+                <i class="fa-solid fa-comments me-2"></i>Reviews (<%= reviews.length %>)
+            </button>
+        </li>
+    </ul>
+
+    <!-- Tab Panels -->
+    <div class="tab-content">
+        <!-- Users Table -->
+        <div class="tab-pane fade <%= activeTab === 'overview' ? 'show active' : '' %>" id="admin-users">
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+                <div class="table-responsive">
+                    <table class="table align-middle table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-4">Username</th>
+                                <th>Email</th>
+                                <th>Role</th>
+                                <th class="text-end pe-4">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% for(let u of users){ %>
+                                <tr>
+                                    <td class="ps-4 fw-bold"><%= u.username %></td>
+                                    <td><%= u.email %></td>
+                                    <td>
+                                        <span class="badge <%= u.role === 'admin' ? 'bg-danger' : 'bg-secondary' %>">
+                                            <%= u.role ? u.role.toUpperCase() : 'USER' %>
+                                        </span>
+                                    </td>
+                                    <td class="text-end pe-4">
+                                        <% if(currUser && !u._id.equals(currUser._id)){ %>
+                                            <form action="/admin/users/<%= u._id %>?_method=DELETE" method="POST" class="d-inline" onsubmit="return confirm('Delete this user account?')">
+                                                <button class="btn btn-sm btn-outline-danger rounded-pill px-3">Delete</button>
+                                            </form>
+                                        <% } else { %>
+                                            <span class="text-muted small">Current User</span>
+                                        <% } %>
+                                    </td>
+                                </tr>
+                            <% } %>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Listings Table -->
+        <div class="tab-pane fade <%= activeTab === 'listings' ? 'show active' : '' %>" id="admin-listings">
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+                <div class="table-responsive">
+                    <table class="table align-middle table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-4">Title</th>
+                                <th>Location</th>
+                                <th>Price</th>
+                                <th>Owner</th>
+                                <th class="text-end pe-4">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% for(let l of listings){ %>
+                                <tr>
+                                    <td class="ps-4 fw-bold"><%= l.title %></td>
+                                    <td><%= l.location %>, <%= l.country %></td>
+                                    <td class="fw-semibold">&#8377;<%= l.price ? l.price.toLocaleString('en-IN') : 0 %></td>
+                                    <td><%= l.owner ? l.owner.username : 'Unknown' %></td>
+                                    <td class="text-end pe-4">
+                                        <a href="/listings/<%= l._id %>" class="btn btn-sm btn-outline-dark rounded-pill px-3 me-1">View</a>
+                                        <form action="/admin/listings/<%= l._id %>?_method=DELETE" method="POST" class="d-inline" onsubmit="return confirm('Delete this listing?')">
+                                            <button class="btn btn-sm btn-danger rounded-pill px-3">Delete</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            <% } %>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bookings Table -->
+        <div class="tab-pane fade <%= activeTab === 'bookings' ? 'show active' : '' %>" id="admin-bookings">
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+                <div class="table-responsive">
+                    <table class="table align-middle table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-4">Property</th>
+                                <th>Booked By</th>
+                                <th>Dates</th>
+                                <th>Total</th>
+                                <th>Status</th>
+                                <th class="text-end pe-4">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% for(let b of bookings){ %>
+                                <tr>
+                                    <td class="ps-4 fw-bold"><%= b.listing ? b.listing.title : 'Deleted Listing' %></td>
+                                    <td><%= b.user ? b.user.username : 'Unknown User' %></td>
+                                    <td><%= new Date(b.checkIn).toLocaleDateString() %> - <%= new Date(b.checkOut).toLocaleDateString() %></td>
+                                    <td class="fw-semibold">&#8377;<%= b.totalPrice ? b.totalPrice.toLocaleString('en-IN') : 0 %></td>
+                                    <td>
+                                        <span class="badge <%= b.status === 'cancelled' ? 'bg-danger' : 'bg-success' %>"><%= b.status %></span>
+                                    </td>
+                                    <td class="text-end pe-4">
+                                        <% if(b.status !== 'cancelled'){ %>
+                                            <form action="/bookings/<%= b._id %>/cancel" method="POST" class="d-inline" onsubmit="return confirm('Cancel this booking?')">
+                                                <button class="btn btn-sm btn-outline-danger rounded-pill px-3">Cancel</button>
+                                            </form>
+                                        <% } %>
+                                    </td>
+                                </tr>
+                            <% } %>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Reviews Table -->
+        <div class="tab-pane fade <%= activeTab === 'reviews' ? 'show active' : '' %>" id="admin-reviews">
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+                <div class="table-responsive">
+                    <table class="table align-middle table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-4">Author</th>
+                                <th>Rating</th>
+                                <th>Comment</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% for(let r of reviews){ %>
+                                <tr>
+                                    <td class="ps-4 fw-bold">@<%= r.author ? r.author.username : 'Anonymous' %></td>
+                                    <td><span class="fw-semibold text-warning"><%= r.rating %> ★</span></td>
+                                    <td class="text-secondary"><%= r.comment %></td>
+                                    <td class="small text-muted"><%= new Date(r.createdAt).toLocaleDateString() %></td>
+                                </tr>
+                            <% } %>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>

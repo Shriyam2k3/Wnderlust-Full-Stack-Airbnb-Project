@@ -8,6 +8,8 @@ module.exports.listingSchema = Joi.object({
         price: Joi.number().required().min(0),
         country: Joi.string().required(),
         location: Joi.string().required(),
+        category: Joi.string().allow("", null),
+        maxGuests: Joi.number().min(1).allow(null),
         image: Joi.object({
         url: Joi.string().allow("", null),
         filename: Joi.string().allow("", null)

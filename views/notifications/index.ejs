@@ -1,0 +1,60 @@
+<% layout("/layouts/boilerplate") %>
+
+<div class="container mt-4 mb-5" style="max-width: 800px;">
+    <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-3">
+        <div>
+            <h2 class="fw-bold m-0"><i class="fa-solid fa-bell text-danger me-2"></i>Notifications</h2>
+            <p class="text-muted m-0">Stay updated on your bookings and property updates</p>
+        </div>
+        
+        <% if(notifications.length > 0){ %>
+            <form action="/notifications/read-all" method="POST">
+                <button type="submit" class="btn btn-outline-secondary btn-sm rounded-pill px-3">Mark all as read</button>
+            </form>
+        <% } %>
+    </div>
+
+    <% if(notifications.length === 0){ %>
+        <div class="text-center py-5 bg-light rounded-4 my-4">
+            <i class="fa-regular fa-bell-slash text-secondary" style="font-size: 3.5rem;"></i>
+            <h4 class="fw-bold mt-3">No notifications</h4>
+            <p class="text-muted small">You're all caught up! Important updates will appear here.</p>
+        </div>
+    <% } else { %>
+        <div class="list-group rounded-4 shadow-sm overflow-hidden">
+            <% for(let notif of notifications){ %>
+                <div class="list-group-item p-3 d-flex align-items-start justify-content-between <%= notif.read ? 'bg-white' : 'bg-light border-start border-4 border-danger' %>">
+                    <div class="d-flex align-items-start">
+                        <div class="me-3 mt-1">
+                            <% if(notif.type === 'booking_created'){ %>
+                                <i class="fa-solid fa-circle-check text-success fs-4"></i>
+                            <% } else if(notif.type === 'booking_cancelled'){ %>
+                                <i class="fa-solid fa-circle-xmark text-danger fs-4"></i>
+                            <% } else if(notif.type === 'new_review'){ %>
+                                <i class="fa-solid fa-star text-warning fs-4"></i>
+                            <% } else { %>
+                                <i class="fa-solid fa-circle-info text-primary fs-4"></i>
+                            <% } %>
+                        </div>
+
+                        <div>
+                            <p class="mb-1 text-dark <%= notif.read ? '' : 'fw-bold' %>"><%= notif.message %></p>
+                            <small class="text-muted"><%= new Date(notif.createdAt).toLocaleString('en-IN') %></small>
+                            <% if(notif.link){ %>
+                                <a href="<%= notif.link %>" class="d-block small text-danger fw-semibold mt-1">View Details →</a>
+                            <% } %>
+                        </div>
+                    </div>
+
+                    <% if(!notif.read){ %>
+                        <form action="/notifications/<%= notif._id %>/read" method="POST">
+                            <button type="submit" class="btn btn-sm btn-light border rounded-circle" title="Mark as read">
+                                <i class="fa-solid fa-check text-secondary"></i>
+                            </button>
+                        </form>
+                    <% } %>
+                </div>
+            <% } %>
+        </div>
+    <% } %>
+</div>

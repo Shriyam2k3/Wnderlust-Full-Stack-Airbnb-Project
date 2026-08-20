@@ -1,10 +1,53 @@
-const  Listing = require("../models/listing");
+const Listing = require("../models/listing");
+const Booking = require("../models/booking");
 
 module.exports.index = async (req, res) => {
-    const { category } = req.query;
-    const filter = category ? { category } : {};
-    const allListings = await Listing.find(filter);
-    res.render("./listings/index.ejs", { allListings, currCategory: category || "" });
+    const { category, q, minPrice, maxPrice, guests, minRating } = req.query;
+    const filter = {};
+
+    if (category && category.trim().length > 0) {
+        filter.category = category;
+    }
+
+    if (q && q.trim().length > 0) {
+        const escapedQ = q.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const searchRegex = new RegExp(escapedQ, "i");
+        filter.$or = [
+            { title: searchRegex },
+            { location: searchRegex },
+            { country: searchRegex },
+            { description: searchRegex }
+        ];
+    }
+
+    if (minPrice || maxPrice) {
+        filter.price = {};
+        if (minPrice && !isNaN(minPrice)) filter.price.$gte = Number(minPrice);
+        if (maxPrice && !isNaN(maxPrice)) filter.price.$lte = Number(maxPrice);
+    }
+
+    if (guests && !isNaN(guests)) {
+        filter.maxGuests = { $gte: Number(guests) };
+    }
+
+    let allListings = await Listing.find(filter).populate("reviews").populate("owner");
+
+    // Optional rating filter
+    if (minRating && !isNaN(minRating)) {
+        const reqRating = Number(minRating);
+        allListings = allListings.filter(listing => {
+            if (!listing.reviews || listing.reviews.length === 0) return false;
+            const avg = listing.reviews.reduce((sum, r) => sum + r.rating, 0) / listing.reviews.length;
+            return avg >= reqRating;
+        });
+    }
+
+    res.render("./listings/index.ejs", {
+        allListings,
+        currCategory: category || "",
+        searchQuery: q || "",
+        filters: { minPrice: minPrice || "", maxPrice: maxPrice || "", guests: guests || "", minRating: minRating || "" }
+    });
 };
 
 module.exports.renderNewForm = (req,res) => {
@@ -23,10 +66,16 @@ module.exports.showListing = async(req,res) => {
     .populate("owner");
     if(!listing) {
         req.flash("error" ,"Listing you requested does not exist");
-        return res.redirect("/listings");;
+        return res.redirect("/listings");
     }
-    console.log(listing);
-    return res.render("listings/show.ejs" , {listing});
+
+    // Fetch confirmed/pending bookings for this listing to calculate unavailable dates
+    const activeBookings = await Booking.find({
+        listing: id,
+        status: { $ne: "cancelled" }
+    });
+
+    return res.render("listings/show.ejs" , { listing, activeBookings });
 }
 
 module.exports.createListing = async(req, res ,next) => {

@@ -9,17 +9,20 @@
 
     .filter{
         text-align: center;
-        margin-right: 2rem ;
-        margin-top: 2rem;
+        margin-right: 1.5rem ;
+        margin-top: 1.5rem;
         opacity:0.7;
+        transition: all 0.2s ease-in-out;
     }
     .filter:hover{
         opacity:1;
         cursor: pointer;
+        transform: translateY(-2px);
     }
 
     .filter p{
         font-size:0.8rem;
+        margin-top: 0.25rem;
     }
 
     .tax-info{
@@ -27,21 +30,131 @@
     }
 
     .tax-toggle{
-        border:1px solid black;
+        border:1px solid #ddd;
         border-radius:1rem;
         height: 3.25rem;
         padding:1rem;
-        margin-left:2rem;
+        margin-left:auto;
+        margin-top: 1.5rem;
         display:flex;
         align-items: center;
+        background-color: #fff;
     }
 
     .active-filter {
         opacity: 1;
-        border-bottom: 2px solid black;
+        border-bottom: 2px solid #fe424d;
+        color: #fe424d;
+    }
+
+    .wishlist-btn {
+        position: absolute;
+        top: 15px;
+        right: 15px;
+        z-index: 10;
+        background: rgba(255, 255, 255, 0.85);
+        border: none;
+        border-radius: 50%;
+        width: 38px;
+        height: 38px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+        transition: transform 0.2s ease;
+    }
+
+    .wishlist-btn:hover {
+        transform: scale(1.1);
+        background: #fff;
+    }
+
+    .ai-hero-card {
+        background: linear-gradient(135deg, #1e1e2f 0%, #2a2a40 100%);
+        color: white;
+        border-radius: 1.25rem;
+        padding: 2rem;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+    }
+
+    .pill-btn {
+        background: rgba(255, 255, 255, 0.15);
+        color: white;
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        border-radius: 20px;
+        padding: 0.4rem 1rem;
+        font-size: 0.9rem;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+
+    .pill-btn:hover {
+        background: rgba(255, 255, 255, 0.3);
+        color: white;
     }
 </style>
 
+<!-- AI Travel Assistant Section -->
+<div class="row mt-3 mb-4" id="ai-assistant">
+    <div class="col-12">
+        <div class="ai-hero-card text-center text-md-start">
+            <div class="row align-items-center">
+                <div class="col-md-7 mb-3 mb-md-0">
+                    <h2 class="fw-bold mb-2">
+                        <i class="fa-solid fa-wand-magic-sparkles text-warning me-2"></i>✨ AI Travel Assistant
+                    </h2>
+                    <p class="text-light opacity-75 mb-3">Tell us about your perfect trip and let AI match you with the best stays.</p>
+                    
+                    <!-- Quick Pills -->
+                    <div class="d-flex flex-wrap gap-2 mb-3">
+                        <button type="button" class="pill-btn" onclick="setAiPrompt('Peaceful mountain trip under ₹5000 for 2 people')">🏔️ Mountains</button>
+                        <button type="button" class="pill-btn" onclick="setAiPrompt('Beachfront cottage getaway under ₹8000')">🏖️ Beach</button>
+                        <button type="button" class="pill-btn" onclick="setAiPrompt('Affordable cozy stay under ₹3000')">💰 Budget</button>
+                        <button type="button" class="pill-btn" onclick="setAiPrompt('Luxury property with amazing private pool')">🏊 Luxury</button>
+                        <button type="button" class="pill-btn" onclick="setAiPrompt('Family friendly spacious home for 4 guests')">👨‍👩‍👧 Family</button>
+                    </div>
+                </div>
+
+                <div class="col-md-5">
+                    <form id="aiQueryForm" onsubmit="handleAiSearch(event)">
+                        <div class="input-group input-group-lg mb-2 shadow-sm rounded-3 overflow-hidden">
+                            <input 
+                                type="text" 
+                                id="aiPromptInput" 
+                                class="form-control border-0" 
+                                placeholder="e.g. Peaceful 3-day mountain trip under ₹5000"
+                                required
+                            />
+                            <button class="btn btn-danger px-4 font-weight-bold" type="submit" id="aiSubmitBtn">
+                                ✨ Find My Stay
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- AI Results Section (Hidden by default) -->
+<div id="aiResultsContainer" class="d-none mb-5">
+    <div class="d-flex align-items-center justify-content-between mb-3 border-bottom pb-2">
+        <h4 class="fw-bold m-0"><i class="fa-solid fa-robot text-danger me-2"></i>AI Top Recommendations</h4>
+        <button class="btn btn-sm btn-outline-secondary rounded-pill" onclick="closeAiResults()">Show All Listings</button>
+    </div>
+
+    <div id="aiLoadingSpinner" class="text-center py-5 d-none">
+        <div class="spinner-border text-danger" style="width: 3rem; height: 3rem;" role="status">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+        <p class="mt-3 text-muted fw-semibold">✨ Finding the best stays for you...<br><small class="text-secondary">Analyzing preferences • Ranking matches</small></p>
+    </div>
+
+    <div id="aiCardsGrid" class="row row-cols-lg-3 row-cols-md-2 row-cols-sm-1 g-4"></div>
+</div>
+
+<!-- Filters Bar -->
 <div id="filters">
     <div class="filter <%= currCategory === 'Trending' ? 'active-filter' : '' %>"
         onclick="window.location='/listings?category=Trending'">
@@ -109,7 +222,12 @@
         <p>Boats</p>
     </div>
 
-    <div class="tax-toggle">
+    <!-- Advanced Filter Modal Trigger -->
+    <button class="btn btn-outline-dark rounded-pill me-3 mt-4" data-bs-toggle="modal" data-bs-target="#filterModal">
+        <i class="fa-solid fa-sliders me-1"></i>Filters
+    </button>
+
+    <div class="tax-toggle shadow-sm">
         <div class="form-check-reverse form-switch">
             <input 
                 class="form-check-input"
@@ -122,40 +240,246 @@
     </div>
 </div>
 
-<div class="row row-cols-lg-3 row-cols-md-2 row-cols-sm-1 g-4 mt-3">
+<!-- Active Filter Badges -->
+<% if(typeof searchQuery !== 'undefined' && searchQuery || currCategory || filters.minPrice || filters.maxPrice || filters.guests || filters.minRating){ %>
+    <div class="d-flex align-items-center gap-2 mt-3 flex-wrap">
+        <span class="text-muted small">Active Filters:</span>
+        <% if(searchQuery){ %><span class="badge bg-secondary">Search: "<%= searchQuery %>"</span><% } %>
+        <% if(currCategory){ %><span class="badge bg-danger">Category: <%= currCategory %></span><% } %>
+        <% if(filters.minPrice){ %><span class="badge bg-dark">Min Price: ₹<%= filters.minPrice %></span><% } %>
+        <% if(filters.maxPrice){ %><span class="badge bg-dark">Max Price: ₹<%= filters.maxPrice %></span><% } %>
+        <% if(filters.guests){ %><span class="badge bg-dark">Guests: <%= filters.guests %>+</span><% } %>
+        <% if(filters.minRating){ %><span class="badge bg-dark">Min Rating: <%= filters.minRating %>★</span><% } %>
+        <a href="/listings" class="btn btn-sm btn-link text-danger text-decoration-none">Clear All</a>
+    </div>
+<% } %>
+
+<!-- Main Listings Grid -->
+<div class="row row-cols-lg-3 row-cols-md-2 row-cols-sm-1 g-4 mt-2" id="mainListingsGrid">
+    <% if(allListings.length === 0){ %>
+        <div class="col-12 text-center py-5">
+            <i class="fa-solid fa-ghost fs-1 text-muted mb-3"></i>
+            <h3>No stays found</h3>
+            <p class="text-muted">Try relaxing your search terms or filters.</p>
+            <a href="/listings" class="btn btn-dark rounded-pill">Reset Filters</a>
+        </div>
+    <% } %>
+
     <% for(let listing of allListings){ %>
-        <a href="/listings/<%= listing._id %>" class="listing-link text-decoration-none">
-            <div class="card col listing-card h-100">
-                <img 
-                    src="<%= listing.image.url%>" 
-                    class="card-img-top" 
-                    alt="Listing_image"
-                    style="height:20rem; object-fit:cover;"
-                    onerror="this.src='https://images.unsplash.com/photo-1506744038136-46273834b3fb';"
-                >
-                <div class="card-img-overlay"></div>
-                <div class="card-body">
-                    <p class="card-text text-dark">
-                        <b><%= listing.title %></b><br>
-                        &#8377;<%= listing.price.toLocaleString('en-IN')%>/night
-                        <i class ="tax-info"> &nbsp; &nbsp;+18% GST</i>
-                    </p>
-                </div>
+        <div class="col">
+            <div class="card listing-card h-100 position-relative shadow-sm border-0 rounded-4 overflow-hidden">
+                <!-- Wishlist Heart Button -->
+                <button class="wishlist-btn" onclick="toggleWishlist(event, '<%= listing._id %>')" title="Toggle Wishlist">
+                    <i class="fa-heart <%= currWishlist.includes(listing._id.toString()) ? 'fa-solid text-danger' : 'fa-regular text-secondary' %>" id="heart-<%= listing._id %>"></i>
+                </button>
+
+                <a href="/listings/<%= listing._id %>" class="text-decoration-none text-dark">
+                    <img 
+                        src="<%= listing.image.url%>" 
+                        class="card-img-top" 
+                        alt="Listing_image"
+                        style="height:18rem; object-fit:cover;"
+                        onerror="this.src='https://images.unsplash.com/photo-1506744038136-46273834b3fb';"
+                    >
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-1">
+                            <h5 class="card-title fw-bold mb-0 text-truncate" style="max-width: 80%;"><%= listing.title %></h5>
+                            <% if(listing.reviews && listing.reviews.length > 0){ %>
+                                <span class="small fw-semibold"><i class="fa-solid fa-star text-warning"></i> 
+                                    <%= (listing.reviews.reduce((sum, r) => sum + r.rating, 0) / listing.reviews.length).toFixed(1) %>
+                                </span>
+                            <% } %>
+                        </div>
+                        <p class="card-text text-muted small mb-2"><%= listing.location %>, <%= listing.country %></p>
+                        <p class="card-text text-dark">
+                            <b>&#8377;<%= listing.price ? listing.price.toLocaleString('en-IN') : 0 %></b> / night
+                            <i class="tax-info"> &nbsp; &nbsp;+18% GST</i>
+                        </p>
+                    </div>
+                </a>
             </div>
-        </a>
+        </div>
     <% } %>
 </div>
 
+<!-- Advanced Filter Modal -->
+<div class="modal fade" id="filterModal" tabindex="-1" aria-labelledby="filterModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content rounded-4 border-0">
+      <div class="modal-header border-bottom">
+        <h5 class="modal-title fw-bold" id="filterModalLabel">Filters</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <form action="/listings" method="GET">
+        <% if(currCategory){ %><input type="hidden" name="category" value="<%= currCategory %>"><% } %>
+        <div class="modal-body">
+            <div class="mb-3">
+                <label class="form-label fw-semibold">Location or Keyword</label>
+                <input type="text" name="q" class="form-control" placeholder="City, country or title..." value="<%= searchQuery %>">
+            </div>
+
+            <div class="row g-2 mb-3">
+                <div class="col-6">
+                    <label class="form-label fw-semibold">Min Price (₹)</label>
+                    <input type="number" name="minPrice" class="form-control" placeholder="0" value="<%= filters.minPrice %>">
+                </div>
+                <div class="col-6">
+                    <label class="form-label fw-semibold">Max Price (₹)</label>
+                    <input type="number" name="maxPrice" class="form-control" placeholder="10000" value="<%= filters.maxPrice %>">
+                </div>
+            </div>
+
+            <div class="row g-2 mb-3">
+                <div class="col-6">
+                    <label class="form-label fw-semibold">Minimum Guests</label>
+                    <input type="number" name="guests" class="form-control" placeholder="1" min="1" value="<%= filters.guests %>">
+                </div>
+                <div class="col-6">
+                    <label class="form-label fw-semibold">Minimum Rating</label>
+                    <select name="minRating" class="form-select">
+                        <option value="">Any rating</option>
+                        <option value="4" <%= filters.minRating === '4' ? 'selected' : '' %>>4.0+ Stars</option>
+                        <option value="4.5" <%= filters.minRating === '4.5' ? 'selected' : '' %>>4.5+ Stars</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer border-top d-flex justify-content-between">
+            <a href="/listings" class="btn btn-link text-secondary text-decoration-none">Clear all</a>
+            <button type="submit" class="btn btn-danger px-4 rounded-pill">Apply Filters</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
 <script>
+    // Tax Toggle
     let taxSwitch = document.getElementById("switchCheckDefault");
-    taxSwitch.addEventListener("click", () => {
-        let taxInfo = document.getElementsByClassName("tax-info");
-        for(info of taxInfo){
-            if(info.style.display != "inline"){
-                info.style.display = "inline";
-            }else{
-                info.style.display = "none";
+    if(taxSwitch){
+        taxSwitch.addEventListener("click", () => {
+            let taxInfo = document.getElementsByClassName("tax-info");
+            for(info of taxInfo){
+                if(info.style.display != "inline"){
+                    info.style.display = "inline";
+                }else{
+                    info.style.display = "none";
+                }
             }
+        });
+    }
+
+    // Toggle Wishlist Heart Icon
+    async function toggleWishlist(event, listingId) {
+        event.stopPropagation();
+        event.preventDefault();
+        const heart = document.getElementById(`heart-${listingId}`);
+        try {
+            const res = await fetch(`/wishlist/${listingId}`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json", "Accept": "application/json" }
+            });
+            const data = await res.json();
+            if(data.success) {
+                if(data.added) {
+                    heart.className = "fa-heart fa-solid text-danger";
+                } else {
+                    heart.className = "fa-heart fa-regular text-secondary";
+                }
+            } else {
+                window.location.href = "/login";
+            }
+        } catch(e) {
+            console.error("Wishlist toggle error", e);
         }
-    });
+    }
+
+    // AI Helper function
+    function setAiPrompt(text) {
+        document.getElementById("aiPromptInput").value = text;
+        document.getElementById("aiPromptInput").focus();
+    }
+
+    // Handle AI Search Submission
+    async function handleAiSearch(event) {
+        event.preventDefault();
+        const promptInput = document.getElementById("aiPromptInput");
+        const submitBtn = document.getElementById("aiSubmitBtn");
+        const resultsContainer = document.getElementById("aiResultsContainer");
+        const loadingSpinner = document.getElementById("aiLoadingSpinner");
+        const cardsGrid = document.getElementById("aiCardsGrid");
+
+        const prompt = promptInput.value.trim();
+        if(!prompt) return;
+
+        // UI Loading state
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = `⌛ Searching...`;
+        resultsContainer.classList.remove("d-none");
+        loadingSpinner.classList.remove("d-none");
+        cardsGrid.innerHTML = "";
+
+        // Scroll to results
+        resultsContainer.scrollIntoView({ behavior: 'smooth' });
+
+        try {
+            const response = await fetch("/ai/recommend", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ prompt })
+            });
+
+            const data = await response.json();
+            loadingSpinner.classList.add("d-none");
+
+            if(data.success && data.recommendations && data.recommendations.length > 0) {
+                let html = "";
+                data.recommendations.forEach(item => {
+                    const l = item.listing;
+                    const reasonsHtml = item.reasons.map(r => `<span class="badge bg-light text-dark border me-1 mb-1">${r}</span>`).join("");
+                    
+                    html += `
+                    <div class="col">
+                        <div class="card listing-card h-100 border-danger border-2 shadow rounded-4 overflow-hidden">
+                            <div class="position-relative">
+                                <img src="${l.image && l.image.url ? l.image.url : 'https://images.unsplash.com/photo-1506744038136-46273834b3fb'}" 
+                                     class="card-img-top" style="height:17rem; object-fit:cover;">
+                                <span class="badge bg-danger position-absolute top-0 start-0 m-3 fs-6 shadow">
+                                    ✨ AI Match: ${item.matchScore}%
+                                </span>
+                            </div>
+                            <div class="card-body">
+                                <h5 class="card-title fw-bold text-dark mb-1">${l.title}</h5>
+                                <p class="text-muted small mb-2">${l.location}, ${l.country}</p>
+                                <div class="mb-3">${reasonsHtml}</div>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="fw-bold text-dark fs-5">&#8377;${l.price ? l.price.toLocaleString('en-IN') : 0} <small class="text-muted fs-6">/ night</small></span>
+                                    <a href="/listings/${l._id}" class="btn btn-outline-danger btn-sm rounded-pill px-3 fw-semibold">View Listing</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>`;
+                });
+                cardsGrid.innerHTML = html;
+            } else {
+                cardsGrid.innerHTML = `
+                <div class="col-12 text-center py-4">
+                    <p class="fs-5 text-muted mb-2">No exact matches found for your query.</p>
+                    <p class="small text-secondary">Try: • Increasing your budget • Choosing a nearby location • Removing specific requirements</p>
+                </div>`;
+            }
+        } catch(e) {
+            console.error("AI Fetch error:", e);
+            loadingSpinner.classList.add("d-none");
+            cardsGrid.innerHTML = `<div class="col-12 text-center text-danger py-3">Error fetching recommendations. Please try again.</div>`;
+        } finally {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = `✨ Find My Stay`;
+        }
+    }
+
+    function closeAiResults() {
+        document.getElementById("aiResultsContainer").classList.add("d-none");
+        document.getElementById("mainListingsGrid").scrollIntoView({ behavior: 'smooth' });
+    }
 </script>

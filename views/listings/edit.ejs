@@ -3,13 +3,13 @@
     <div class="col-8 offset-2">
     <h3> Edit Listing </h3>
     <form 
-        method = "POST" 
-        action ="/listings/<%= listing._id %>?_method=PUT" 
+        method="POST" 
+        action="/listings/<%= listing._id %>?_method=PUT" 
         novalidate
-        class = "needs-validation"
+        class="needs-validation"
         enctype="multipart/form-data">
-       <div class = "mb-3">
-            <label for="title" class = "form-label" >Enter title</label>
+       <div class="mb-3">
+            <label for="title" class="form-label">Enter title</label>
             <input 
                 id="title"
                 name="listing[title]" 
@@ -20,67 +20,57 @@
             />
              <div class="valid-feedback">Looks good!</div>
        </div>
-        <div class = "mb-3">
-             <label for="description" class = "form-label" >Enter Description</label>
-            <textarea name = "listing[description]" 
-            class ="form-control" 
-            required>
-            <%= listing.description %>
-            </textarea>
+        <div class="mb-3">
+             <label for="description" class="form-label">Enter Description</label>
+            <textarea name="listing[description]" class="form-control" required><%= listing.description %></textarea>
             <div class="invalid-feedback">Enter short description</div>
         </div>
 
         <div class="mb-3">
             Original Listing image <br/>
-           <img src="<%= originalImageUrl %>">
+           <img src="<%= originalImageUrl %>" class="rounded-3 shadow-sm mt-2" style="max-height: 150px;">
         </div>
 
-        <div class = "mb-3">
-            <label for="image" class = "form-label" >upload New Image</label>
+        <div class="mb-3">
+            <label for="image" class="form-label">Upload New Image</label>
             <input name="listing[image]" type="file" class="form-control">
         </div>
 
-         <div class="row" >
-            <div class = "mb-3 col-md-4">
-            <label for="price" class = "form-label" >Enter price</label>
-            <input name = "listing[price]"            
-            value = "<%= listing.price %>" 
-            type = "number"            
-            class ="form-control"
-            required >
-            <div class="invalid-feedback">
-                Price should be valid
+        <div class="row">
+            <div class="mb-3 col-md-4">
+                <label for="price" class="form-label">Enter price (₹)</label>
+                <input name="listing[price]" value="<%= listing.price %>" type="number" class="form-control" required>
+                <div class="invalid-feedback">Price should be valid</div>
             </div>
+            <div class="mb-3 col-md-4">
+                <label for="category" class="form-label">Category</label>
+                <select name="listing[category]" class="form-select">
+                    <% const categories = ["Trending", "Rooms", "Iconic Cities", "Mountains", "Castles", "Amazing Pools", "Camping", "Farms", "Arctic", "Domes", "Boats"]; %>
+                    <% for(let cat of categories){ %>
+                        <option value="<%= cat %>" <%= listing.category === cat ? 'selected' : '' %>><%= cat %></option>
+                    <% } %>
+                </select>
             </div>
-
-            <div class = "mb-3 col-md-8">
-            <label for="country" class = "form-label" >Enter Country</label>
-            <input name = "listing[country]" 
-            value = "<%= listing.country %>" 
-            type = "text" 
-            class ="form-control"
-            required >
-            <div class="invalid-feedback">
-                Country should be valid
-            </div>
-        </div>
-         </div>
-
-        
-        <div class = "mb-3">
-            <label for="location" class = "form-label" >Enter Location</label>
-            <input name = "listing[location]" 
-            value = "<%= listing.location %>" 
-            type = "text" 
-            class ="form-control"
-            required>
-            <div class="invalid-feedback">
-                Location should be valid
+            <div class="mb-3 col-md-4">
+                <label for="maxGuests" class="form-label">Max Guests</label>
+                <input name="listing[maxGuests]" type="number" class="form-control" value="<%= listing.maxGuests || 5 %>" min="1" required/>
             </div>
         </div>
 
-        
-        <button class = "btn btn-dark edit-btn mt-3">Edit</button>
+        <div class="row">
+            <div class="mb-3 col-md-6">
+                <label for="country" class="form-label">Enter Country</label>
+                <input name="listing[country]" value="<%= listing.country %>" type="text" class="form-control" required>
+                <div class="invalid-feedback">Country should be valid</div>
+            </div>
+            <div class="mb-3 col-md-6">
+                <label for="location" class="form-label">Enter Location</label>
+                <input name="listing[location]" value="<%= listing.location %>" type="text" class="form-control" required>
+                <div class="invalid-feedback">Location should be valid</div>
+            </div>
+        </div>
+
+        <button class="btn btn-dark edit-btn mt-3 mb-5">Save Changes</button>
     </form>
     </div>
 </div>

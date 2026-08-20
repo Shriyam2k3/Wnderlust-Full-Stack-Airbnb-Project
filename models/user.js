@@ -7,6 +7,17 @@ const userSchema = new Schema({
         type: String,
         required: true
     },
+    wishlist: [
+        {
+            type: Schema.Types.ObjectId,
+            ref: "Listing",
+        }
+    ],
+    role: {
+        type: String,
+        enum: ["user", "admin"],
+        default: "user"
+    }
 });
 
 // router.post("/signup",async())

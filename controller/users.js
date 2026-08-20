@@ -42,3 +42,23 @@ module.exports.logout = (req, res ,next) => {
         res.redirect("/listings");
     });
 };
+
+module.exports.renderDashboard = async (req, res) => {
+    const Listing = require("../models/listing");
+    const Booking = require("../models/booking");
+    const Review = require("../models/review");
+
+    const user = await User.findById(req.user._id).populate("wishlist");
+    const myListings = await Listing.find({ owner: req.user._id });
+    const myBookings = await Booking.find({ user: req.user._id }).populate("listing").sort({ createdAt: -1 });
+    const myReviews = await Review.find({ author: req.user._id });
+
+    res.render("users/dashboard.ejs", {
+        user,
+        myListings,
+        myBookings,
+        myWishlist: user.wishlist || [],
+        myReviews,
+        activeTab: req.query.tab || "profile",
+    });
+};

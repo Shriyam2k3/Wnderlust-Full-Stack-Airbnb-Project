@@ -1,0 +1,209 @@
+<% layout("/layouts/boilerplate") %>
+
+<div class="container mt-4 mb-5">
+    <div class="row align-items-center mb-4 border-bottom pb-3">
+        <div class="col-md-8">
+            <h2 class="fw-bold m-0"><i class="fa-solid fa-gauge text-danger me-2"></i>User Dashboard</h2>
+            <p class="text-muted m-0">Welcome back, <strong><%= user.username %></strong>!</p>
+        </div>
+        <div class="col-md-4 text-md-end mt-2 mt-md-0">
+            <a href="/listings/new" class="btn btn-danger rounded-pill px-4" style="background-color: #fe424d;">
+                <i class="fa-solid fa-plus me-1"></i>Airbnb your home
+            </a>
+        </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <ul class="nav nav-pills mb-4 border-bottom pb-2" id="dashboardTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link <%= activeTab === 'profile' ? 'active bg-dark' : 'text-dark' %> fw-semibold rounded-pill px-4 me-2" 
+                    id="profile-tab" data-bs-toggle="tab" data-bs-target="#profile" type="button" role="tab">
+                <i class="fa-solid fa-user me-2"></i>My Profile
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link <%= activeTab === 'listings' ? 'active bg-dark' : 'text-dark' %> fw-semibold rounded-pill px-4 me-2" 
+                    id="listings-tab" data-bs-toggle="tab" data-bs-target="#listings" type="button" role="tab">
+                <i class="fa-solid fa-house me-2"></i>My Listings (<%= myListings.length %>)
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link <%= activeTab === 'bookings' ? 'active bg-dark' : 'text-dark' %> fw-semibold rounded-pill px-4 me-2" 
+                    id="bookings-tab" data-bs-toggle="tab" data-bs-target="#bookings" type="button" role="tab">
+                <i class="fa-solid fa-suitcase me-2"></i>My Bookings (<%= myBookings.length %>)
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link <%= activeTab === 'wishlist' ? 'active bg-dark' : 'text-dark' %> fw-semibold rounded-pill px-4 me-2" 
+                    id="wishlist-tab" data-bs-toggle="tab" data-bs-target="#wishlist" type="button" role="tab">
+                <i class="fa-solid fa-heart me-2 text-danger"></i>Wishlist (<%= myWishlist.length %>)
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link <%= activeTab === 'reviews' ? 'active bg-dark' : 'text-dark' %> fw-semibold rounded-pill px-4" 
+                    id="reviews-tab" data-bs-toggle="tab" data-bs-target="#reviews" type="button" role="tab">
+                <i class="fa-solid fa-star me-2 text-warning"></i>My Reviews (<%= myReviews.length %>)
+            </button>
+        </li>
+    </ul>
+
+    <!-- Tab Content -->
+    <div class="tab-content" id="dashboardTabContent">
+        
+        <!-- Profile Tab -->
+        <div class="tab-pane fade <%= activeTab === 'profile' ? 'show active' : '' %>" id="profile" role="tabpanel">
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="card border-0 shadow-sm p-4 text-center rounded-4 bg-light">
+                        <div class="rounded-circle bg-danger text-white d-inline-flex align-items-center justify-content-center fw-bold fs-1 mb-3 mx-auto" style="width: 90px; height: 90px;">
+                            <%= user.username[0].toUpperCase() %>
+                        </div>
+                        <h4 class="fw-bold mb-1"><%= user.username %></h4>
+                        <p class="text-muted small mb-2"><%= user.email %></p>
+                        <span class="badge <%= user.role === 'admin' ? 'bg-danger' : 'bg-secondary' %> px-3 py-2 rounded-pill">
+                            <%= user.role ? user.role.toUpperCase() : 'USER' %>
+                        </span>
+                    </div>
+                </div>
+
+                <div class="col-md-8">
+                    <div class="row g-3">
+                        <div class="col-6 col-sm-6">
+                            <div class="card border-0 shadow-sm p-3 rounded-4 bg-white text-center">
+                                <i class="fa-solid fa-house fs-2 text-danger mb-2"></i>
+                                <h3 class="fw-bold m-0"><%= myListings.length %></h3>
+                                <p class="text-muted small m-0">Properties Listed</p>
+                            </div>
+                        </div>
+                        <div class="col-6 col-sm-6">
+                            <div class="card border-0 shadow-sm p-3 rounded-4 bg-white text-center">
+                                <i class="fa-solid fa-suitcase fs-2 text-primary mb-2"></i>
+                                <h3 class="fw-bold m-0"><%= myBookings.length %></h3>
+                                <p class="text-muted small m-0">Trips Booked</p>
+                            </div>
+                        </div>
+                        <div class="col-6 col-sm-6">
+                            <div class="card border-0 shadow-sm p-3 rounded-4 bg-white text-center">
+                                <i class="fa-solid fa-heart fs-2 text-danger mb-2"></i>
+                                <h3 class="fw-bold m-0"><%= myWishlist.length %></h3>
+                                <p class="text-muted small m-0">Wishlist Stays</p>
+                            </div>
+                        </div>
+                        <div class="col-6 col-sm-6">
+                            <div class="card border-0 shadow-sm p-3 rounded-4 bg-white text-center">
+                                <i class="fa-solid fa-star fs-2 text-warning mb-2"></i>
+                                <h3 class="fw-bold m-0"><%= myReviews.length %></h3>
+                                <p class="text-muted small m-0">Reviews Authored</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Listings Tab -->
+        <div class="tab-pane fade <%= activeTab === 'listings' ? 'show active' : '' %>" id="listings" role="tabpanel">
+            <% if(myListings.length === 0){ %>
+                <div class="text-center py-5 bg-light rounded-4">
+                    <h5>You haven't created any listings yet</h5>
+                    <a href="/listings/new" class="btn btn-dark rounded-pill px-4 mt-2">Create Your First Listing</a>
+                </div>
+            <% } else { %>
+                <div class="row row-cols-lg-3 row-cols-md-2 row-cols-sm-1 g-4">
+                    <% for(let listing of myListings){ %>
+                        <div class="col">
+                            <div class="card listing-card h-100 border-0 shadow-sm rounded-4 overflow-hidden">
+                                <img src="<%= listing.image ? listing.image.url : '' %>" class="card-img-top" style="height: 14rem; object-fit: cover;">
+                                <div class="card-body">
+                                    <h5 class="card-title fw-bold text-truncate mb-1"><%= listing.title %></h5>
+                                    <p class="text-muted small mb-2"><%= listing.location %>, <%= listing.country %></p>
+                                    <p class="fw-bold mb-3">&#8377;<%= listing.price ? listing.price.toLocaleString('en-IN') : 0 %> / night</p>
+                                    <div class="d-flex justify-content-between gap-2 border-top pt-2">
+                                        <a href="/listings/<%= listing._id %>/edit" class="btn btn-outline-dark btn-sm rounded-pill w-50">Edit</a>
+                                        <a href="/listings/<%= listing._id %>" class="btn btn-dark btn-sm rounded-pill w-50">View</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    <% } %>
+                </div>
+            <% } %>
+        </div>
+
+        <!-- Bookings Tab -->
+        <div class="tab-pane fade <%= activeTab === 'bookings' ? 'show active' : '' %>" id="bookings" role="tabpanel">
+            <% if(myBookings.length === 0){ %>
+                <div class="text-center py-5 bg-light rounded-4">
+                    <h5>No active bookings</h5>
+                    <a href="/listings" class="btn btn-danger rounded-pill px-4 mt-2">Explore Stays</a>
+                </div>
+            <% } else { %>
+                <div class="list-group rounded-4 shadow-sm overflow-hidden">
+                    <% for(let booking of myBookings){ %>
+                        <div class="list-group-item p-3 d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="fw-bold mb-1"><%= booking.listing ? booking.listing.title : 'Stay' %></h6>
+                                <p class="text-muted small mb-0">
+                                    <%= new Date(booking.checkIn).toLocaleDateString() %> — <%= new Date(booking.checkOut).toLocaleDateString() %> | <%= booking.guests %> Guest(s)
+                                </p>
+                            </div>
+                            <div class="text-end">
+                                <span class="fw-bold text-dark d-block">&#8377;<%= booking.totalPrice ? booking.totalPrice.toLocaleString('en-IN') : 0 %></span>
+                                <span class="badge <%= booking.status === 'cancelled' ? 'bg-danger' : 'bg-success' %>"><%= booking.status %></span>
+                            </div>
+                        </div>
+                    <% } %>
+                </div>
+            <% } %>
+        </div>
+
+        <!-- Wishlist Tab -->
+        <div class="tab-pane fade <%= activeTab === 'wishlist' ? 'show active' : '' %>" id="wishlist" role="tabpanel">
+            <% if(myWishlist.length === 0){ %>
+                <div class="text-center py-5 bg-light rounded-4">
+                    <h5>Your wishlist is empty</h5>
+                    <a href="/listings" class="btn btn-dark rounded-pill px-4 mt-2">Find Stays</a>
+                </div>
+            <% } else { %>
+                <div class="row row-cols-lg-3 row-cols-md-2 row-cols-sm-1 g-4">
+                    <% for(let listing of myWishlist){ %>
+                        <% if(listing){ %>
+                            <div class="col">
+                                <div class="card listing-card h-100 border-0 shadow-sm rounded-4 overflow-hidden">
+                                    <img src="<%= listing.image ? listing.image.url : '' %>" class="card-img-top" style="height: 14rem; object-fit: cover;">
+                                    <div class="card-body">
+                                        <h5 class="card-title fw-bold text-truncate mb-1"><%= listing.title %></h5>
+                                        <p class="text-muted small mb-2"><%= listing.location %>, <%= listing.country %></p>
+                                        <a href="/listings/<%= listing._id %>" class="btn btn-outline-danger btn-sm rounded-pill w-100">View Listing</a>
+                                    </div>
+                                </div>
+                            </div>
+                        <% } %>
+                    <% } %>
+                </div>
+            <% } %>
+        </div>
+
+        <!-- Reviews Tab -->
+        <div class="tab-pane fade <%= activeTab === 'reviews' ? 'show active' : '' %>" id="reviews" role="tabpanel">
+            <% if(myReviews.length === 0){ %>
+                <div class="text-center py-5 bg-light rounded-4">
+                    <h5>You haven't authored any reviews yet</h5>
+                </div>
+            <% } else { %>
+                <div class="list-group rounded-4 shadow-sm overflow-hidden">
+                    <% for(let review of myReviews){ %>
+                        <div class="list-group-item p-3">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <p class="starability-result m-0" data-rating="<%= review.rating %>"></p>
+                                <small class="text-muted"><%= new Date(review.createdAt).toLocaleDateString() %></small>
+                            </div>
+                            <p class="mb-0 text-secondary"><%= review.comment %></p>
+                        </div>
+                    <% } %>
+                </div>
+            <% } %>
+        </div>
+
+    </div>
+</div>

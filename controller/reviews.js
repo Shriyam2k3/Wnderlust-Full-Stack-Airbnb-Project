@@ -1,6 +1,6 @@
 const Listing = require("../models/listing");
 const Review = require("../models/review");
-
+const Notification = require("../notification_helper");
 
 module.exports.createReview = async(req,res) =>{
     let listing = await Listing.findById(req.params.id);
@@ -11,6 +11,16 @@ module.exports.createReview = async(req,res) =>{
 
     await newReview.save();
     await listing.save();
+
+    if (listing.owner && !listing.owner.equals(req.user._id)) {
+        await Notification.createNotification(
+            listing.owner,
+            `New ${newReview.rating}★ review added to "${listing.title}" by @${req.user.username}.`,
+            "new_review",
+            `/listings/${listing._id}`
+        );
+    }
+
     req.flash("success" ,"New Review Created");
     res.redirect(`/listings/${listing._id}`);
 };

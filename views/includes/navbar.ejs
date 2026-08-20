@@ -4,60 +4,141 @@
     color:#fff;
     border-radius:25px;
     padding: 0 1rem 0 1rem;
+    transition: all 0.2s ease-in-out;
   }
   .search-btn:hover{
-    background-color: #fe424d ;
+    background-color: #e03a44 ;
     color:#fff;
+    transform: scale(1.02);
   }
 
   .search-btn i{
     display:inline;
-    margin-right:0.5rem;
+    margin-right:0.4rem;
   }
 
   .search-inp {
     border-radius:25px;
-    padding: 0.5rem  3rem 0.5rem 3rem;
-    font-size:1rem;
+    padding: 0.5rem 1.5rem;
+    font-size:0.95rem;
+  }
+
+  .nav-icon-link {
+    position: relative;
+    font-size: 1.1rem;
+    color: #222;
+    padding: 0.5rem 0.75rem !important;
+  }
+
+  .nav-icon-badge {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    background-color: #fe424d;
+    color: white;
+    font-size: 0.65rem;
+    font-weight: bold;
+    padding: 2px 5px;
+    border-radius: 50%;
+  }
+
+  .brand-logo {
+    color: #fe424d;
+    font-size: 1.8rem;
+    font-weight: 700;
   }
 </style>
 
-<nav class="navbar navbar-expand-md bg-body-light border-bottom sticky-top">
-  <div class="container-fluid">
-    <a class="navbar-brand" href="/listings">
-      <i class="fa-regular fa-compass"></i></a>
-    <button class="navbar-toggler" 
-    type="button" 
-    data-bs-toggle="collapse" 
-    data-bs-target="#navbarNavAltMarkup" 
+<nav class="navbar navbar-expand-md bg-white border-bottom sticky-top shadow-sm py-2">
+  <div class="container-fluid px-md-4">
+    <a class="navbar-brand brand-logo d-flex align-items-center me-3" href="/listings">
+      <i class="fa-regular fa-compass me-2"></i>
+      <span class="d-none d-sm-inline font-weight-bold" style="letter-spacing: -0.5px;">wanderlust</span>
+    </a>
+
+    <button class="navbar-toggler border-0" 
+      type="button" 
+      data-bs-toggle="collapse" 
+      data-bs-target="#navbarNavAltMarkup" 
     >
       <span class="navbar-toggler-icon"></span>
     </button>
+
     <div class="collapse navbar-collapse" id="navbarNavAltMarkup">
-      <div class="navbar-nav">
-        <a class="nav-link" href="/listings">Explore</a>
+      <div class="navbar-nav me-auto">
+        <a class="nav-link fw-semibold text-dark" href="/listings">Explore Stays</a>
+        <a class="nav-link fw-semibold text-danger" href="/listings#ai-assistant">
+          <i class="fa-solid fa-wand-magic-sparkles me-1"></i>AI Assistant
+        </a>
       </div>
 
-      <div class = "navbar-nav ms-auto">
-        <form class="d-flex" role="search">
+      <!-- Center Search Form -->
+      <div class="navbar-nav mx-auto my-2 my-md-0">
+        <form class="d-flex align-items-center" action="/listings" method="GET" role="search">
           <input 
-            class="form-control me-2 search-inp" 
+            class="form-control me-2 search-inp shadow-sm" 
             type="search" 
-            placeholder="Search destinations" 
+            name="q"
+            value="<%= typeof searchQuery !== 'undefined' ? searchQuery : '' %>"
+            placeholder="Search destinations, stays..." 
           />
-          <button class="btn search-btn" type="submit">
-            <i class="fa-solid fa-magnifying-glass"></i>Search</button>
+          <button class="btn search-btn shadow-sm" type="submit">
+            <i class="fa-solid fa-magnifying-glass"></i>Search
+          </button>
         </form>
       </div>
 
-      <div class="navbar-nav ms-auto">
-        <a class="nav-link" href="/listings/new">Airbnb your home</a>
-        <% if(typeof currUser === "undefined" || !currUser){ %>
-          <a class="nav-link" href="/signup"><b>Sign up</b></a>
-          <a class="nav-link" href="/login"><b>Login</b></a>
-        <% } %>
-        <% if(typeof currUser === "undefined" || currUser){ %>      
-          <a class="nav-link" href="/logout"><b>Logout</b></a>
+      <!-- Right Action Items -->
+      <div class="navbar-nav ms-auto align-items-center">
+        <a class="nav-link text-dark fw-medium me-2" href="/listings/new">Airbnb your home</a>
+
+        <% if(currUser){ %>
+          <!-- Wishlist Link -->
+          <a class="nav-link nav-icon-link" href="/wishlist" title="My Wishlist">
+            <i class="fa-solid fa-heart text-danger"></i>
+          </a>
+
+          <!-- Notifications Bell -->
+          <a class="nav-link nav-icon-link me-2" href="/notifications" title="Notifications">
+            <i class="fa-regular fa-bell"></i>
+            <% if(typeof unreadNotificationsCount !== 'undefined' && unreadNotificationsCount > 0){ %>
+              <span class="nav-icon-badge"><%= unreadNotificationsCount %></span>
+            <% } %>
+          </a>
+
+          <!-- User Dropdown Menu -->
+          <div class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle btn btn-light border rounded-pill px-3 py-1 d-flex align-items-center" 
+               href="#" id="userDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+              <i class="fa-solid fa-bars me-2"></i>
+              <i class="fa-solid fa-circle-user text-secondary fs-5"></i>
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end shadow border-0 mt-2" aria-labelledby="userDropdown">
+              <li>
+                <div class="dropdown-header text-dark fw-bold border-bottom pb-2">
+                  <%= currUser.username %> 
+                  <% if(currUser.role === 'admin'){ %>
+                    <span class="badge bg-danger ms-1">Admin</span>
+                  <% } %>
+                </div>
+              </li>
+              <li><a class="dropdown-item py-2" href="/dashboard"><i class="fa-solid fa-user me-2 text-primary"></i>My Dashboard</a></li>
+              <li><a class="dropdown-item py-2" href="/bookings/my"><i class="fa-solid fa-suitcase me-2 text-success"></i>My Bookings</a></li>
+              <li><a class="dropdown-item py-2" href="/wishlist"><i class="fa-solid fa-heart me-2 text-danger"></i>Saved Stays</a></li>
+              <li><a class="dropdown-item py-2" href="/host/analytics"><i class="fa-solid fa-chart-line me-2 text-warning"></i>Host Analytics</a></li>
+              
+              <% if(currUser.role === 'admin'){ %>
+                <li><hr class="dropdown-divider"></li>
+                <li><a class="dropdown-item py-2 text-danger fw-semibold" href="/admin/dashboard"><i class="fa-solid fa-shield-halved me-2"></i>Admin Panel</a></li>
+              <% } %>
+
+              <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item py-2 text-secondary" href="/logout"><i class="fa-solid fa-right-from-bracket me-2"></i>Logout</a></li>
+            </ul>
+          </div>
+        <% } else { %>
+          <a class="btn btn-outline-dark me-2 rounded-pill px-3" href="/login">Log in</a>
+          <a class="btn me-2 rounded-pill px-3 text-white" style="background-color: #fe424d;" href="/signup">Sign up</a>
         <% } %>
       </div>
     </div>

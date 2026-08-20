@@ -31,6 +31,15 @@ const listingSchema = new Schema({
         type: Schema.Types.ObjectId,
         ref: "User",
     },
+    maxGuests: {
+        type: Number,
+        default: 5
+    },
+    amenities: [
+        {
+            type: String
+        }
+    ]
 });
 listingSchema.post("findOneAndDelete" ,async(listing) => {
     if(listing){

@@ -1,0 +1,164 @@
+<% layout("/layouts/boilerplate") %>
+
+<!-- Chart.js CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+<div class="container mt-4 mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-3">
+        <div>
+            <h2 class="fw-bold m-0"><i class="fa-solid fa-chart-line text-warning me-2"></i>Host Analytics Dashboard</h2>
+            <p class="text-muted m-0">Performance insights for your listed properties</p>
+        </div>
+        <a href="/listings/new" class="btn btn-danger rounded-pill px-4" style="background-color: #fe424d;">
+            <i class="fa-solid fa-plus me-1"></i>Add New Listing
+        </a>
+    </div>
+
+    <!-- Stats Overview Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm p-3 rounded-4 bg-white border-start border-4 border-danger">
+                <small class="text-muted text-uppercase fw-bold">Total Listings</small>
+                <h2 class="fw-bold m-0 mt-1"><%= stats.totalListings %></h2>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm p-3 rounded-4 bg-white border-start border-4 border-primary">
+                <small class="text-muted text-uppercase fw-bold">Total Bookings</small>
+                <h2 class="fw-bold m-0 mt-1"><%= stats.totalBookings %></h2>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm p-3 rounded-4 bg-white border-start border-4 border-success">
+                <small class="text-muted text-uppercase fw-bold">Total Revenue</small>
+                <h2 class="fw-bold m-0 mt-1 text-success">&#8377;<%= stats.totalRevenue.toLocaleString('en-IN') %></h2>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm p-3 rounded-4 bg-white border-start border-4 border-warning">
+                <small class="text-muted text-uppercase fw-bold">Avg Rating / Occupancy</small>
+                <h2 class="fw-bold m-0 mt-1"><%= stats.avgRating %> ★ <small class="fs-6 text-muted">(<%= stats.occupancyRate %>%)</small></h2>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Section -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-7">
+            <div class="card border-0 shadow-sm p-4 rounded-4 bg-white">
+                <h5 class="fw-bold mb-3"><i class="fa-solid fa-indian-rupee-sign text-success me-2"></i>Monthly Revenue (Current Year)</h5>
+                <canvas id="revenueChart" style="max-height: 280px;"></canvas>
+            </div>
+        </div>
+        <div class="col-md-5">
+            <div class="card border-0 shadow-sm p-4 rounded-4 bg-white">
+                <h5 class="fw-bold mb-3"><i class="fa-solid fa-calendar-check text-primary me-2"></i>Bookings Per Month</h5>
+                <canvas id="bookingsChart" style="max-height: 280px;"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Host Listings Performance Table -->
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+        <div class="card-header bg-white border-0 py-3">
+            <h5 class="fw-bold m-0">Your Properties Performance</h5>
+        </div>
+        <div class="table-responsive">
+            <table class="table align-middle table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th class="ps-4">Property</th>
+                        <th>Location</th>
+                        <th>Price/Night</th>
+                        <th>Category</th>
+                        <th>Reviews</th>
+                        <th class="text-end pe-4">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% if(hostListings.length === 0){ %>
+                        <tr>
+                            <td colspan="6" class="text-center py-4 text-muted">You have no properties listed.</td>
+                        </tr>
+                    <% } %>
+
+                    <% for(let listing of hostListings){ %>
+                        <tr>
+                            <td class="ps-4">
+                                <div class="d-flex align-items-center">
+                                    <img src="<%= listing.image ? listing.image.url : '' %>" class="rounded-3 me-3" style="width: 50px; height: 50px; object-fit: cover;">
+                                    <span class="fw-bold text-dark"><%= listing.title %></span>
+                                </div>
+                            </td>
+                            <td><%= listing.location %></td>
+                            <td class="fw-semibold">&#8377;<%= listing.price ? listing.price.toLocaleString('en-IN') : 0 %></td>
+                            <td><span class="badge bg-light text-dark border"><%= listing.category || 'Standard' %></span></td>
+                            <td>
+                                <% if(listing.reviews && listing.reviews.length > 0){ %>
+                                    <span class="fw-semibold text-warning"><i class="fa-solid fa-star"></i> 
+                                        <%= (listing.reviews.reduce((sum, r) => sum + r.rating, 0) / listing.reviews.length).toFixed(1) %>
+                                    </span>
+                                    <small class="text-muted">(<%= listing.reviews.length %>)</small>
+                                <% } else { %>
+                                    <span class="text-muted small">No reviews</span>
+                                <% } %>
+                            </td>
+                            <td class="text-end pe-4">
+                                <a href="/listings/<%= listing._id %>/edit" class="btn btn-sm btn-outline-dark rounded-pill px-3">Edit</a>
+                                <a href="/listings/<%= listing._id %>" class="btn btn-sm btn-dark rounded-pill px-3 ms-1">View</a>
+                            </td>
+                        </tr>
+                    <% } %>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    const months = <%- JSON.stringify(chartData.months) %>;
+    const revenueData = <%- JSON.stringify(chartData.revenue) %>;
+    const bookingsData = <%- JSON.stringify(chartData.bookings) %>;
+
+    // Revenue Chart
+    const ctxRev = document.getElementById('revenueChart').getContext('2d');
+    new Chart(ctxRev, {
+        type: 'line',
+        data: {
+            labels: months,
+            datasets: [{
+                label: 'Revenue (₹)',
+                data: revenueData,
+                borderColor: '#198754',
+                backgroundColor: 'rgba(25, 135, 84, 0.1)',
+                fill: true,
+                tension: 0.3
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true } }
+        }
+    });
+
+    // Bookings Chart
+    const ctxBook = document.getElementById('bookingsChart').getContext('2d');
+    new Chart(ctxBook, {
+        type: 'bar',
+        data: {
+            labels: months,
+            datasets: [{
+                label: 'Bookings',
+                data: bookingsData,
+                backgroundColor: '#fe424d',
+                borderRadius: 8
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+        }
+    });
+</script>
